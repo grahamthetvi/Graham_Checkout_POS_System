@@ -554,6 +554,10 @@
       50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent); }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .rfid-option { animation: none; }
+    }
+
     .option-icon { font-size: 28px; line-height: 1; }
     .option-icon svg { width: 32px; height: 32px; }
 
@@ -811,6 +815,7 @@
         </table>
       </div>
       <div class="cart-totals" aria-label="Cart totals">
+        <p id="cart-totals-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-relevant="text">Subtotal $0.00, tax $0.00, total $0.00</p>
         <div class="totals-row"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
         <div class="totals-row"><span id="tax-label">Tax (8%)</span><span id="tax">$0.00</span></div>
         <div class="totals-row total"><span>Total</span><span id="total">$0.00</span></div>
@@ -818,9 +823,9 @@
     </section>
 
     <section class="actions-section" aria-label="Actions">
-      <div class="total-display">
+      <div class="total-display" aria-hidden="true">
         <div class="total-label">Total</div>
-        <div class="total-amount" id="total-display" aria-hidden="true">$0.00</div>
+        <div class="total-amount" id="total-display">$0.00</div>
       </div>
       <div class="actions-spacer"></div>
       <button type="button" id="camera-btn" class="btn btn-accent btn-lg">
@@ -837,7 +842,7 @@
   </main>
 
   <!-- Welcome / Help -->
-  <dialog id="info-dialog" aria-labelledby="info-dialog-title">
+  <dialog id="info-dialog" aria-modal="true" aria-labelledby="info-dialog-title">
     <h2 id="info-dialog-title">Welcome to Graham Checkout</h2>
     <div class="info-dialog-body">
       <p>Graham Checkout is a browser-based point-of-sale for classroom practice. Scan barcodes with a USB scanner or your device camera, build a cart, and pay with a test gift card.</p>
@@ -857,7 +862,7 @@
   </dialog>
 
   <!-- Manual Entry Dialog -->
-  <dialog id="manual-dialog" aria-labelledby="manual-dialog-title">
+  <dialog id="manual-dialog" aria-modal="true" aria-labelledby="manual-dialog-title">
     <h2 id="manual-dialog-title">Add Product</h2>
     <div class="form-group">
       <label for="manual-barcode">Barcode</label>
@@ -869,8 +874,9 @@
     </div>
     <div class="form-group">
       <label for="manual-price" id="manual-price-label">Price (USD)</label>
-      <input type="number" id="manual-price" step="0.01" min="0.01" required placeholder="0.00">
+      <input type="number" id="manual-price" step="0.01" min="0.01" required placeholder="0.00" inputmode="decimal" autocomplete="off">
     </div>
+    <p id="manual-form-errors" class="admin-empty-text" role="alert" aria-live="assertive" hidden></p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-outline" id="manual-cancel-btn">Cancel</button>
       <button type="button" class="btn btn-accent" id="manual-save-btn">Add to Cart</button>
@@ -878,29 +884,30 @@
   </dialog>
 
   <!-- Camera Scanner Dialog -->
-  <dialog id="camera-dialog" aria-labelledby="camera-title" aria-describedby="camera-hint">
+  <dialog id="camera-dialog" aria-modal="true" aria-labelledby="camera-title" aria-describedby="camera-hint">
     <div class="dialog-header">
       <h2 id="camera-title">Scan Product</h2>
       <button type="button" class="dialog-close" aria-label="Close scanner" id="camera-close-btn">&times;</button>
     </div>
-    <div id="camera-viewfinder"></div>
+    <div id="camera-viewfinder" role="region" aria-label="Camera preview"></div>
     <p class="camera-hint" id="camera-hint">Position barcode or QR code in front of camera</p>
   </dialog>
 
   <!-- Payment Dialog -->
-  <dialog id="payment-dialog" aria-labelledby="payment-heading">
+  <dialog id="payment-dialog" aria-modal="true" aria-labelledby="payment-heading">
     <h2 id="payment-heading">Payment</h2>
-    <div class="payment-total" id="payment-total" aria-live="polite">$0.00</div>
+    <p id="payment-instructions" class="sr-only">Choose tap-to-pay with an RFID card or use the button to open the camera and scan a payment QR code.</p>
+    <div class="payment-total" id="payment-total" aria-live="polite" aria-atomic="true">$0.00</div>
     <div class="payment-options">
-      <div class="payment-option rfid-option" role="status" aria-label="Tap RFID card to pay">
+      <div class="payment-option rfid-option" role="status" aria-live="polite" aria-atomic="true" aria-relevant="text" aria-label="Tap RFID card to pay. Waiting for a card.">
         <div class="option-icon">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
         </div>
         <div class="option-text">Tap RFID Card</div>
-        <div class="option-hint">Waiting for card...</div>
+        <div class="option-hint" id="payment-rfid-hint">Waiting for card to be scanned.</div>
       </div>
-      <div class="payment-divider">or</div>
-      <button type="button" class="payment-option qr-option" id="qr-pay-btn">
+      <p class="payment-divider" role="presentation">or</p>
+      <button type="button" class="payment-option qr-option" id="qr-pay-btn" aria-describedby="payment-instructions">
         <div class="option-icon">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><path d="M14 14h4v4h-4z"/><path d="M20 14h2v2h-2z"/><path d="M14 20h2v2h-2z"/><path d="M20 20h2v2h-2z"/></svg>
         </div>
@@ -911,9 +918,9 @@
   </dialog>
 
   <!-- Admin Dialog -->
-  <dialog id="admin-dialog" aria-label="Admin panel">
+  <dialog id="admin-dialog" aria-modal="true" aria-labelledby="admin-dialog-title">
     <div class="dialog-header">
-      <h2>Admin Panel</h2>
+      <h2 id="admin-dialog-title">Admin Panel</h2>
       <button type="button" class="dialog-close" aria-label="Close admin panel" id="admin-close-btn">&times;</button>
     </div>
     <button type="button" class="btn btn-accent full-width-btn" id="seed-btn">Seed Test Data</button>
@@ -924,8 +931,8 @@
   </dialog>
 
   <!-- Cash Editor Dialog -->
-  <dialog id="cash-edit-dialog" aria-label="Edit gift card cash">
-    <h2>Edit Card Cash</h2>
+  <dialog id="cash-edit-dialog" aria-modal="true" aria-labelledby="cash-edit-dialog-title">
+    <h2 id="cash-edit-dialog-title">Edit Card Cash</h2>
     <div class="form-group">
       <label for="cash-edit-card-id">Card ID</label>
       <input type="text" id="cash-edit-card-id" readonly>
@@ -951,9 +958,9 @@
   </dialog>
 
   <!-- Settings Dialog -->
-  <dialog id="settings-dialog" aria-label="Settings panel">
+  <dialog id="settings-dialog" aria-modal="true" aria-labelledby="settings-dialog-title">
     <div class="dialog-header">
-      <h2>Settings</h2>
+      <h2 id="settings-dialog-title">Settings</h2>
       <button type="button" class="dialog-close" aria-label="Close settings panel" id="settings-close-btn">&times;</button>
     </div>
     <div class="settings-grid">
@@ -1006,15 +1013,15 @@
   </dialog>
 
   <!-- Result Dialog -->
-  <dialog id="result-dialog" aria-labelledby="result-title" aria-describedby="result-message">
+  <dialog id="result-dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-message">
     <div id="result-icon" class="result-icon" aria-hidden="true"></div>
     <h2 id="result-title"></h2>
-    <p id="result-message"></p>
+    <p id="result-message" role="status" aria-live="polite" aria-atomic="true"></p>
     <button type="button" class="btn btn-accent full-width-btn" id="result-done-btn">Done</button>
   </dialog>
 
   <!-- Screen reader announcements -->
-  <div id="announcer" aria-live="polite" class="sr-only"></div>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text"></div>
 
   <script>
     /* ============================================================
@@ -1059,6 +1066,7 @@
       tax:            document.getElementById('tax'),
       taxLabel:       document.getElementById('tax-label'),
       total:          document.getElementById('total'),
+      cartTotalsLive: document.getElementById('cart-totals-live'),
       totalDisplay:   document.getElementById('total-display'),
       chargeBtn:      document.getElementById('charge-btn'),
       clearBtn:       document.getElementById('clear-btn'),
@@ -1080,8 +1088,9 @@
       announcer:      document.getElementById('announcer'),
       resultIcon:     document.getElementById('result-icon'),
       resultTitle:    document.getElementById('result-title'),
-      resultMessage:  document.getElementById('result-message'),
-      manualBarcode:  document.getElementById('manual-barcode'),
+    resultMessage:  document.getElementById('result-message'),
+    manualFormErrors: document.getElementById('manual-form-errors'),
+    manualBarcode:  document.getElementById('manual-barcode'),
       manualName:     document.getElementById('manual-name'),
       manualPrice:    document.getElementById('manual-price'),
       manualPriceLabel: document.getElementById('manual-price-label'),
@@ -1830,6 +1839,10 @@
       dom.totalDisplay.textContent = fmt(total);
       dom.chargeBtn.textContent = 'Charge ' + fmt(total);
       dom.chargeBtn.disabled = cart.length === 0;
+      const taxPct = appSettings ? formatTaxRate(appSettings.taxRate) : formatTaxRate(DEFAULT_SETTINGS.taxRate);
+      dom.cartTotalsLive.textContent =
+        'Subtotal ' + fmt(sub) + ', tax ' + taxPct + ' percent, ' + fmt(tax) + ', total ' + fmt(total) + ', ' +
+        totalItems + ' item' + (totalItems !== 1 ? 's' : '') + ' in cart';
     }
 
     dom.cartBody.addEventListener('click', function(e) {
@@ -1840,7 +1853,31 @@
     /* ============================================================
        MANUAL ENTRY
        ============================================================ */
+    function clearManualEntryErrors() {
+      dom.manualFormErrors.textContent = '';
+      dom.manualFormErrors.hidden = true;
+      dom.manualName.removeAttribute('aria-invalid');
+      dom.manualName.removeAttribute('aria-describedby');
+      dom.manualPrice.removeAttribute('aria-invalid');
+      dom.manualPrice.removeAttribute('aria-describedby');
+    }
+
+    function setManualEntryError(message, focusId) {
+      const id = focusId || 'manual-name';
+      const field = id === 'manual-price' ? dom.manualPrice : dom.manualName;
+      const other = id === 'manual-price' ? dom.manualName : dom.manualPrice;
+      dom.manualFormErrors.textContent = message;
+      dom.manualFormErrors.hidden = false;
+      if (!field.id) return;
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', 'manual-form-errors');
+      other.removeAttribute('aria-invalid');
+      other.removeAttribute('aria-describedby');
+      field.focus();
+    }
+
     function openManualEntry(barcode) {
+      clearManualEntryErrors();
       dom.manualBarcode.value = barcode;
       dom.manualName.value = '';
       dom.manualPrice.value = '';
@@ -1854,8 +1891,15 @@
       const name = dom.manualName.value.trim();
       const price = parseFloat(dom.manualPrice.value);
 
-      if (!name) { dom.manualName.focus(); return; }
-      if (isNaN(price) || price <= 0) { dom.manualPrice.focus(); return; }
+      clearManualEntryErrors();
+      if (!name) {
+        setManualEntryError('Enter a product name.');
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        setManualEntryError('Enter a valid price greater than zero.', 'manual-price');
+        return;
+      }
 
       const item = { barcode, name, price: roundCurrency(price) };
       const inv = getInventory();
@@ -1867,6 +1911,7 @@
     });
 
     document.getElementById('manual-cancel-btn').addEventListener('click', function() {
+      clearManualEntryErrors();
       dom.manualDialog.close();
     });
 
@@ -1876,6 +1921,18 @@
         document.getElementById('manual-save-btn').click();
       }
     });
+
+    dom.manualDialog.addEventListener('close', function() {
+      clearManualEntryErrors();
+    });
+
+    function maybeClearManualFormErrors() {
+      const n = dom.manualName.value.trim();
+      const p = parseFloat(dom.manualPrice.value);
+      if (n && Number.isFinite(p) && p > 0) clearManualEntryErrors();
+    }
+    dom.manualName.addEventListener('input', maybeClearManualFormErrors);
+    dom.manualPrice.addEventListener('input', maybeClearManualFormErrors);
 
     /* ============================================================
        PAYMENT FLOW
@@ -2023,7 +2080,6 @@
       requestAnimationFrame(function() {
         document.getElementById('result-done-btn').focus();
       });
-      announce(title + '. ' + String(message).replace(/\n+/g, '. '));
     }
 
     document.getElementById('result-done-btn').addEventListener('click', function() {
@@ -2046,13 +2102,14 @@
         return;
       }
 
-      var container = document.getElementById('qr-' + cardId);
+      const safeId = String(cardId);
+      const container = document.getElementById('qr-' + safeId);
       if (!container) return;
 
       container.innerHTML = '';
       var theme = getComputedStyle(document.documentElement);
       new QRCode(container, {
-        text: cardId,
+        text: safeId,
         width: 128,
         height: 128,
         colorDark: theme.getPropertyValue('--text').trim() || '#1a1a1a',
@@ -2060,9 +2117,18 @@
         correctLevel: QRCode.CorrectLevel.H,
       });
 
-      var btn = container.previousElementSibling;
-      if (btn) { btn.textContent = 'QR Generated'; btn.disabled = true; }
-      announce('QR code generated for card ' + cardId);
+      const qImg = container.querySelector('img');
+      if (qImg) {
+        qImg.setAttribute('alt', 'Payment QR code for card ' + safeId + '. Scannable code for this gift card ID.');
+      }
+
+      const genBtn = container.previousElementSibling;
+      if (genBtn && genBtn.classList && genBtn.classList.contains('generate-qr-btn')) {
+        genBtn.textContent = 'QR generated';
+        genBtn.disabled = true;
+        genBtn.setAttribute('aria-label', 'QR code generated for card ' + safeId);
+      }
+      announce('QR code generated for card ' + safeId);
     }
 
     /* ============================================================
@@ -2102,14 +2168,14 @@
         var card = cards[id];
         return '<div class="admin-card-row">' +
           '<div class="card-info">' +
-            '<span class="card-id">' + escapeHtml(id) + '</span>' +
-            '<span class="card-balance">' + fmt(card.balance) + '</span>' +
+            '<span class="card-id" aria-label="Card ID ' + escapeHtml(id) + '">' + escapeHtml(id) + '</span>' +
+            '<span class="card-balance" aria-label="Balance ' + fmt(card.balance) + '">' + fmt(card.balance) + '</span>' +
           '</div>' +
           '<div class="card-actions">' +
             '<button type="button" class="btn btn-sm btn-outline edit-cash-btn" data-card-id="' +
-              escapeHtml(id) + '">Edit Cash</button>' +
-            '<button type="button" class="btn btn-sm btn-outline" onclick="generateQR(\'' +
-              escapeHtml(id) + '\')">Generate QR</button>' +
+              escapeHtml(id) + '" aria-label="Edit cash for card ' + escapeHtml(id) + '">Edit Cash</button>' +
+            '<button type="button" class="btn btn-sm btn-outline generate-qr-btn" data-card-id="' +
+              escapeHtml(id) + '" aria-label="Generate payment QR for card ' + escapeHtml(id) + '">Generate QR</button>' +
             '<div class="qr-container" id="qr-' + escapeHtml(id) + '"></div>' +
           '</div>' +
         '</div>';
@@ -2211,9 +2277,17 @@
     });
 
     dom.adminCardsList.addEventListener('click', function(e) {
-      const btn = e.target.closest('.edit-cash-btn');
-      if (!btn) return;
-      const cardId = btn.getAttribute('data-card-id');
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const genBtn = target.closest('.generate-qr-btn');
+      if (genBtn) {
+        const id = genBtn.getAttribute('data-card-id');
+        if (id) generateQR(id);
+        return;
+      }
+      const editBtn = target.closest('.edit-cash-btn');
+      if (!editBtn) return;
+      const cardId = editBtn.getAttribute('data-card-id');
       if (cardId) openCashEditor(cardId);
     });
 
