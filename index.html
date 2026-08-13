@@ -10,6 +10,9 @@
   <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
   <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <title>Graham Checkout</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -644,9 +647,56 @@
       letter-spacing: 1px;
     }
 
+    .payment-due-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .payment-tenders {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 0 0 16px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: var(--radius);
+      color: var(--text);
+    }
+
+    .payment-tenders[hidden],
+    .cash-tender-panel[hidden] { display: none; }
+
+    .cash-tender-panel {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .cash-tender-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      margin: 8px 0 0;
+    }
+
+    .cash-tender-row strong { font-variant-numeric: tabular-nums; }
+
+    .cash-option {
+      cursor: pointer;
+      background: var(--surface);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cash-option:hover { border-color: var(--success); background: color-mix(in srgb, var(--success) 6%, var(--surface)); }
+
     /* ===== Result Dialog ===== */
 
     #result-dialog { max-width: 380px; text-align: center; }
+
+    #result-print-btn { margin-bottom: 8px; }
 
     .result-icon {
       width: 64px;
@@ -748,6 +798,61 @@
     }
 
     /* ===== Settings Dialog ===== */
+
+    #pin-dialog { max-width: 400px; }
+
+    .pin-hint, .rates-status, .pin-status {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin: 6px 0 0;
+    }
+
+    #print-receipt { display: none; }
+
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #111 !important;
+      }
+      body > *:not(#print-receipt) { display: none !important; }
+      dialog { display: none !important; }
+      #print-receipt {
+        display: block !important;
+        max-width: 420px;
+        margin: 0 auto;
+        font-family: var(--font);
+        color: #111;
+      }
+      #print-receipt h1 {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+      #print-receipt .print-meta {
+        font-size: 12px;
+        color: #444;
+        margin-bottom: 16px;
+      }
+      #print-receipt table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      #print-receipt th, #print-receipt td {
+        text-align: left;
+        padding: 4px 0;
+        border-bottom: 1px solid #ddd;
+      }
+      #print-receipt td:last-child, #print-receipt th:last-child { text-align: right; }
+      #print-receipt .print-totals { margin-top: 12px; font-size: 14px; }
+      #print-receipt .print-totals div {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+      }
+    }
 
     #confirm-dialog { max-width: 420px; }
 
@@ -937,16 +1042,17 @@
   <dialog id="info-dialog" aria-modal="true" aria-labelledby="info-dialog-title">
     <h2 id="info-dialog-title">Welcome to Graham Checkout</h2>
     <div class="info-dialog-body">
-      <p>Graham Checkout is a browser-based point-of-sale for classroom practice. Scan barcodes with a USB scanner or your device camera, build a cart, and pay with a test gift card.</p>
+      <p>Graham Checkout is a browser-based point-of-sale for classroom practice. Scan barcodes with a USB scanner or your device camera, build a cart, and pay with a test gift card or cash.</p>
       <p><strong>How lookup works</strong></p>
       <ul>
         <li>Barcodes on the classroom inventory list are matched first—fast and works offline once the list has loaded.</li>
         <li>Items you have scanned before are remembered on this device.</li>
         <li>Otherwise the app looks up products online (Open Food, Beauty, and Products Facts, or Open Library for book ISBNs). Prices are generated for practice, not real retail prices.</li>
         <li>If nothing matches, the app can auto-generate a plausible practice name and price, or you can switch to manual entry in Settings.</li>
-        <li>Open <strong>Admin</strong> to seed sample gift cards, register RFID cards, and clear saved products. With Admin open, tap a card to add it.</li>
+        <li>Open <strong>Admin</strong> to seed sample gift cards, register RFID cards, and clear saved products. With Admin open, tap a card to add it. You can lock Admin with an optional PIN in Settings (a classroom deterrent, not encryption).</li>
         <li>Use <strong>+</strong> and <strong>−</strong> on a line to change quantity, or <strong>Add Item Manually</strong> when there is no barcode.</li>
-        <li>The current sale is remembered on this device if the page reloads before payment.</li>
+        <li>Pay with RFID, a gift-card QR, or cash. A short gift-card balance can be applied first, then collect the rest in cash.</li>
+        <li>After payment, print the receipt (AirPrint on iPad). The current sale is remembered on this device if the page reloads before payment.</li>
       </ul>
     </div>
     <p class="help-contact">Need help? Email <a href="mailto:grahamthetvi@icloud.com">grahamthetvi@icloud.com</a></p>
@@ -990,9 +1096,12 @@
   <!-- Payment Dialog -->
   <dialog id="payment-dialog" aria-modal="true" aria-labelledby="payment-heading">
     <h2 id="payment-heading">Payment</h2>
-    <p id="payment-instructions" class="sr-only">Choose tap-to-pay with an RFID card or use the button to open the camera and scan a payment QR code.</p>
+    <p id="payment-instructions" class="sr-only">Pay remaining amount by tapping an RFID card, scanning a payment QR code, or taking cash. A gift card can cover part of the total, then collect the rest in cash.</p>
+    <p class="payment-due-label" id="payment-due-label">Amount due</p>
     <div class="payment-total" id="payment-total" aria-live="polite" aria-atomic="true">$0.00</div>
-    <div class="payment-options">
+    <div id="payment-tenders" class="payment-tenders" hidden></div>
+    <p id="payment-error" class="admin-empty-text" role="alert" aria-live="assertive"></p>
+    <div class="payment-options" id="payment-options">
       <div class="payment-option rfid-option" role="status" aria-live="polite" aria-atomic="true" aria-relevant="text" aria-label="Tap RFID card to pay. Waiting for a card.">
         <div class="option-icon">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -1007,6 +1116,26 @@
         </div>
         <div class="option-text">Scan QR Code</div>
       </button>
+      <p class="payment-divider" role="presentation">or</p>
+      <button type="button" class="payment-option cash-option" id="cash-pay-btn" aria-describedby="payment-instructions">
+        <div class="option-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div class="option-text">Pay Cash</div>
+      </button>
+    </div>
+    <div id="cash-tender-panel" class="cash-tender-panel" hidden>
+      <div class="form-group">
+        <label for="cash-received">Amount received</label>
+        <input type="number" id="cash-received" step="0.01" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00">
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" id="cash-exact-btn">Exact amount</button>
+      <div class="cash-tender-row"><span>Change due</span><strong id="cash-change-due">$0.00</strong></div>
+      <p id="cash-tender-error" class="admin-empty-text" role="alert" aria-live="assertive"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" id="cash-tender-back-btn">Back</button>
+        <button type="button" class="btn btn-success" id="cash-tender-confirm-btn">Take Cash</button>
+      </div>
     </div>
     <button type="button" class="btn btn-outline full-width-btn" id="payment-cancel-btn">Cancel</button>
   </dialog>
@@ -1104,6 +1233,8 @@
           <option value="AUD">Australian Dollar (AUD)</option>
           <option value="JPY">Japanese Yen (JPY)</option>
         </select>
+        <p id="rates-status" class="rates-status">Using built-in rates (offline)</p>
+        <button type="button" class="btn btn-sm btn-outline" id="rates-refresh-btn" style="margin-top:8px;">Refresh rates</button>
       </div>
       <div class="form-group">
         <label for="setting-tax-rate">Tax Rate (%)</label>
@@ -1120,6 +1251,12 @@
         <input type="checkbox" id="setting-voice-enabled" checked>
         Enable audible announcements
       </label>
+      <div class="form-group">
+        <span class="form-group" style="display:block;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Admin PIN</span>
+        <p class="pin-hint">Optional lock for the Admin panel only. This is a classroom deterrent, not encryption. Clearing Safari site data removes it.</p>
+        <p id="pin-status" class="pin-status">No PIN set</p>
+        <button type="button" class="btn btn-sm btn-outline" id="pin-set-btn" style="margin-top:8px;">Set PIN</button>
+      </div>
     </div>
     <div class="dialog-actions">
       <button type="button" class="btn btn-accent" id="settings-done-btn">Done</button>
@@ -1131,7 +1268,22 @@
     <div id="result-icon" class="result-icon" aria-hidden="true"></div>
     <h2 id="result-title"></h2>
     <p id="result-message" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button type="button" class="btn btn-outline full-width-btn" id="result-print-btn" hidden>Print receipt</button>
     <button type="button" class="btn btn-accent full-width-btn" id="result-done-btn">Done</button>
+  </dialog>
+
+  <!-- Admin PIN Dialog -->
+  <dialog id="pin-dialog" aria-modal="true" aria-labelledby="pin-dialog-title">
+    <h2 id="pin-dialog-title">Enter Admin PIN</h2>
+    <div class="form-group">
+      <label for="pin-input">PIN</label>
+      <input type="password" id="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="4 to 8 digits">
+    </div>
+    <p id="pin-error" class="admin-empty-text" role="alert" aria-live="assertive"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" id="pin-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-accent" id="pin-submit-btn">Continue</button>
+    </div>
   </dialog>
 
   <!-- Confirm Dialog -->
@@ -1147,6 +1299,8 @@
   <!-- Screen reader announcements -->
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text"></div>
 
+  <div id="print-receipt" aria-hidden="true"></div>
+
   <script>
     /* ============================================================
        STATE
@@ -1161,8 +1315,14 @@
     let barcodeScanChain = Promise.resolve();
     let pendingCameraScan = null;
     let confirmResolver = null;
+    let paymentSession = null;
+    let lastReceipt = null;
+    let adminUnlocked = false;
+    let pinDialogMode = 'unlock';
+    let liveRatesCache = null;
     const SETTINGS_STORAGE_KEY = 'grahamCheckoutSettings';
     const CART_STORAGE_KEY = 'grahamCheckoutCart';
+    const RATES_STORAGE_KEY = 'grahamCheckoutRates';
     const TEST_CARD_IDS = ['A1B2C3D4', 'E5F6G7H8', 'I9J0K1L2'];
     const CURRENCY_OPTIONS = {
       USD: { rate: 1, locale: 'en-US', fractionDigits: 2 },
@@ -1179,6 +1339,7 @@
       taxRate: 8,
       noResultBehavior: 'auto_generate',
       voiceEnabled: true,
+      adminPin: null,
     };
     const systemThemeMediaQuery = window.matchMedia
       ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -1219,6 +1380,23 @@
       confirmOkBtn:   document.getElementById('confirm-ok-btn'),
       cameraTitle:    document.getElementById('camera-title'),
       paymentTotal:   document.getElementById('payment-total'),
+      paymentDueLabel: document.getElementById('payment-due-label'),
+      paymentTenders: document.getElementById('payment-tenders'),
+      paymentError:   document.getElementById('payment-error'),
+      paymentOptions: document.getElementById('payment-options'),
+      cashTenderPanel: document.getElementById('cash-tender-panel'),
+      cashReceived:   document.getElementById('cash-received'),
+      cashChangeDue:  document.getElementById('cash-change-due'),
+      cashTenderError: document.getElementById('cash-tender-error'),
+      pinDialog:      document.getElementById('pin-dialog'),
+      pinDialogTitle: document.getElementById('pin-dialog-title'),
+      pinInput:       document.getElementById('pin-input'),
+      pinError:       document.getElementById('pin-error'),
+      pinStatus:      document.getElementById('pin-status'),
+      pinSetBtn:      document.getElementById('pin-set-btn'),
+      ratesStatus:    document.getElementById('rates-status'),
+      resultPrintBtn: document.getElementById('result-print-btn'),
+      printReceipt:   document.getElementById('print-receipt'),
       announcer:      document.getElementById('announcer'),
       resultIcon:     document.getElementById('result-icon'),
       resultTitle:    document.getElementById('result-title'),
@@ -1337,7 +1515,16 @@
 
     function getCurrencyMeta(currencyCode) {
       const code = currencyCode || (appSettings && appSettings.currency) || DEFAULT_SETTINGS.currency;
-      return CURRENCY_OPTIONS[code] || CURRENCY_OPTIONS[DEFAULT_SETTINGS.currency];
+      const base = CURRENCY_OPTIONS[code] || CURRENCY_OPTIONS[DEFAULT_SETTINGS.currency];
+      const meta = {
+        rate: base.rate,
+        locale: base.locale,
+        fractionDigits: base.fractionDigits,
+      };
+      if (code !== 'USD' && liveRatesCache && liveRatesCache.rates && Number.isFinite(Number(liveRatesCache.rates[code]))) {
+        meta.rate = Number(liveRatesCache.rates[code]);
+      }
+      return meta;
     }
 
     function roundCurrency(amount, currencyCode) {
@@ -1516,7 +1703,16 @@
       }
       if (!['auto_generate', 'manual_entry'].includes(settings.noResultBehavior)) settings.noResultBehavior = DEFAULT_SETTINGS.noResultBehavior;
       settings.voiceEnabled = settings.voiceEnabled !== false;
+      settings.adminPin = sanitizeAdminPin(settings.adminPin);
       return settings;
+    }
+
+    function sanitizeAdminPin(value) {
+      if (!value || typeof value !== 'object') return null;
+      const salt = String(value.salt || '');
+      const hash = String(value.hash || '');
+      if (salt.length < 8 || hash.length < 16) return null;
+      return { salt: salt, hash: hash };
     }
 
     function getSettings() {
@@ -1556,6 +1752,8 @@
       dom.settingTaxRate.value = formatTaxRate(appSettings.taxRate);
       dom.settingNoResult.value = appSettings.noResultBehavior;
       dom.settingVoiceEnabled.checked = appSettings.voiceEnabled;
+      updatePinStatus();
+      updateRatesStatus();
     }
 
     function updateSettingsFromForm() {
@@ -1567,9 +1765,15 @@
         taxRate: dom.settingTaxRate.value,
         noResultBehavior: dom.settingNoResult.value,
         voiceEnabled: dom.settingVoiceEnabled.checked,
+        adminPin: previousSettings.adminPin,
       });
-      if (previousSettings.currency !== nextSettings.currency) {
+      if (previousSettings.currency !== nextSettings.currency || previousSettings.taxRate !== nextSettings.taxRate) {
         convertStoredMonetaryValues(previousSettings.currency, nextSettings.currency);
+        paymentSession = null;
+        if (dom.paymentDialog.open) {
+          appState = 'idle';
+          dom.paymentDialog.close();
+        }
       }
       if (!saveSettings(nextSettings)) {
         if (previousSettings.currency !== nextSettings.currency) {
@@ -1634,7 +1838,7 @@
       if (!data) return;
 
       if (dom.confirmDialog.open || dom.cashEditDialog.open || dom.infoDialog.open || dom.settingsDialog.open) return;
-      if (dom.cameraDialog.open || dom.resultDialog.open) return;
+      if (dom.cameraDialog.open || dom.resultDialog.open || (dom.pinDialog && dom.pinDialog.open)) return;
 
       if (dom.adminDialog.open) {
         registerGiftCardFromScan(data);
@@ -2193,74 +2397,296 @@
     /* ============================================================
        PAYMENT FLOW
        ============================================================ */
+    function snapshotCartItems() {
+      return cart.map(function(item) {
+        return {
+          barcode: item.barcode,
+          name: item.name,
+          price: item.price,
+          qty: item.qty,
+          lineTotal: roundCurrency(item.price * item.qty),
+        };
+      });
+    }
+
+    function ensurePaymentSession() {
+      if (paymentSession) return paymentSession;
+      const money = getCartMoney();
+      paymentSession = {
+        remaining: money.total,
+        total: money.total,
+        subtotal: money.subtotal,
+        tax: money.tax,
+        items: snapshotCartItems(),
+        tenders: [],
+      };
+      return paymentSession;
+    }
+
+    function discardPaymentSession() {
+      paymentSession = null;
+    }
+
+    function giftAppliedToward(cardId) {
+      if (!paymentSession) return 0;
+      let sum = 0;
+      for (let i = 0; i < paymentSession.tenders.length; i++) {
+        const t = paymentSession.tenders[i];
+        if (t.type === 'gift' && t.cardId === cardId) sum += t.amount;
+      }
+      return sum;
+    }
+
+    function availableCardBalance(cardId) {
+      const cards = getGiftCards();
+      if (!cards[cardId]) return 0;
+      return roundCurrency(Number(cards[cardId].balance) - giftAppliedToward(cardId));
+    }
+
+    function describeTender(tender) {
+      if (tender.type === 'gift') {
+        return 'Gift card ' + tender.cardId + ' — ' + fmt(tender.amount);
+      }
+      let line = 'Cash — ' + fmt(tender.amount);
+      if (tender.change > 0) line += ' (received ' + fmt(tender.received) + ', change ' + fmt(tender.change) + ')';
+      return line;
+    }
+
+    function setCashPanelVisible(visible) {
+      if (!dom.paymentOptions || !dom.cashTenderPanel) return;
+      dom.paymentOptions.hidden = Boolean(visible);
+      dom.cashTenderPanel.hidden = !visible;
+      if (visible) {
+        const remaining = paymentSession ? paymentSession.remaining : 0;
+        dom.cashReceived.value = '';
+        dom.cashTenderError.textContent = '';
+        updateCashChangePreview();
+        requestAnimationFrame(function() { dom.cashReceived.focus(); });
+        announce('Enter cash received. Remaining due ' + fmt(remaining) + '.');
+      }
+    }
+
+    function updateCashChangePreview() {
+      if (!dom.cashChangeDue) return;
+      const remaining = paymentSession ? paymentSession.remaining : 0;
+      const received = Number(dom.cashReceived.value);
+      if (!Number.isFinite(received) || received <= 0) {
+        dom.cashChangeDue.textContent = fmt(0);
+        return;
+      }
+      dom.cashChangeDue.textContent = fmt(roundCurrency(Math.max(0, received - remaining)));
+    }
+
+    function updatePaymentDialog() {
+      if (!paymentSession) return;
+      const remaining = paymentSession.remaining;
+      if (dom.paymentDueLabel) {
+        dom.paymentDueLabel.textContent = paymentSession.tenders.length ? 'Remaining due' : 'Amount due';
+      }
+      dom.paymentTotal.textContent = fmt(remaining);
+      if (dom.paymentError) dom.paymentError.textContent = '';
+      if (dom.paymentTenders) {
+        if (paymentSession.tenders.length) {
+          dom.paymentTenders.hidden = false;
+          dom.paymentTenders.innerHTML = paymentSession.tenders.map(function(t) {
+            return '<div>' + escapeHtml(describeTender(t)) + '</div>';
+          }).join('');
+        } else {
+          dom.paymentTenders.hidden = true;
+          dom.paymentTenders.innerHTML = '';
+        }
+      }
+      updateCashChangePreview();
+    }
+
     function startPayment() {
       if (cart.length === 0) return;
-      const total = getTotal();
-      dom.paymentTotal.textContent = fmt(total);
+      ensurePaymentSession();
+      setCashPanelVisible(false);
+      updatePaymentDialog();
       appState = 'payment_rfid';
-      dom.paymentDialog.showModal();
+      if (!dom.paymentDialog.open) dom.paymentDialog.showModal();
       requestAnimationFrame(function() {
         document.getElementById('qr-pay-btn').focus();
       });
-      announce('Ready to accept payment of ' + fmt(total) + '. Tap RFID card or scan QR code.');
+      announce('Ready to accept payment of ' + fmt(paymentSession.remaining) + '. Tap RFID card, scan QR code, or pay cash.');
+    }
+
+    function finishSale() {
+      const session = paymentSession;
+      if (!session) return;
+
+      const cards = getGiftCards();
+      const previousCards = JSON.parse(JSON.stringify(cards));
+      for (let i = 0; i < session.tenders.length; i++) {
+        const t = session.tenders[i];
+        if (t.type !== 'gift') continue;
+        if (!cards[t.cardId]) {
+          showResult('error', 'Payment Failed', 'Gift card ' + t.cardId + ' is no longer registered.');
+          return;
+        }
+        cards[t.cardId].balance = roundCurrency(Number(cards[t.cardId].balance) - t.amount);
+        t.remainingBalance = cards[t.cardId].balance;
+      }
+      if (!saveGiftCards(cards)) {
+        try { localStorage.setItem('giftCards', JSON.stringify(previousCards)); } catch {}
+        showResult('error', 'Payment Failed', 'Could not save the new card balance. Try again or check storage.');
+        return;
+      }
+
+      lastReceipt = {
+        at: Date.now(),
+        items: session.items,
+        subtotal: session.subtotal,
+        tax: session.tax,
+        total: session.total,
+        tenders: session.tenders.slice(),
+      };
+
+      const receiptLines = session.items.map(function(item) {
+        return item.qty + ' x ' + item.name + ' — ' + fmt(item.lineTotal);
+      });
+      const tenderLines = session.tenders.map(describeTender);
+      const purchasedItems = receiptLines.join('. ');
+      let receipt = receiptLines.join('\n');
+      if (receipt) receipt += '\n\n';
+      receipt += 'Subtotal ' + fmt(session.subtotal) + '\nTax ' + fmt(session.tax) + '\nTotal ' + fmt(session.total);
+      if (tenderLines.length) receipt += '\n\n' + tenderLines.join('\n');
+
+      appState = 'idle';
+      discardPaymentSession();
+      cart = [];
+      renderCart();
+      closeAllDialogs();
+      showResult('success', 'Payment Successful', receipt);
+      if (purchasedItems) {
+        announce(purchasedItems + '. Customer paid ' + fmt(session.total) + '.', { speak: true });
+      }
     }
 
     function processCardPayment(cardId) {
-      cardId = cardId.trim();
+      cardId = String(cardId || '').trim();
+      if (!cardId) return;
+      ensurePaymentSession();
+      if (paymentSession.remaining <= 0) {
+        finishSale();
+        return;
+      }
+
       const cards = getGiftCards();
-      const total = getTotal();
-      const receiptLines = cart.map(function(item) {
-        const lineTotal = roundCurrency(item.price * item.qty);
-        return item.qty + ' x ' + item.name + ' — ' + fmt(lineTotal);
-      });
-      const purchasedItems = receiptLines.join('. ');
-
-      closeAllDialogs();
-      appState = 'idle';
-
       if (!cards[cardId]) {
-        showResult('error', 'Card Not Recognized',
-          'This card is not registered in the system.\nCard ID: ' + cardId);
+        if (!dom.paymentDialog.open) {
+          appState = 'payment_rfid';
+          dom.paymentDialog.showModal();
+        }
+        setCashPanelVisible(false);
+        updatePaymentDialog();
+        if (dom.paymentError) dom.paymentError.textContent = 'This card is not registered. Card ID: ' + cardId;
+        announce('Card not recognized. Card ID ' + cardId + '.');
         return;
       }
 
-      if (cards[cardId].balance < total) {
-        showResult('error', 'Insufficient Funds',
-          'Card balance: ' + fmt(cards[cardId].balance) +
-          '\nAmount due: ' + fmt(total));
+      const available = availableCardBalance(cardId);
+      if (available <= 0) {
+        if (!dom.paymentDialog.open) {
+          appState = 'payment_rfid';
+          dom.paymentDialog.showModal();
+        }
+        setCashPanelVisible(false);
+        updatePaymentDialog();
+        if (dom.paymentError) dom.paymentError.textContent = 'No remaining balance on card ' + cardId + '.';
+        announce('No remaining balance on this card.');
         return;
       }
 
-      const prevBalance = cards[cardId].balance;
-      cards[cardId].balance = roundCurrency(cards[cardId].balance - total);
-      if (!saveGiftCards(cards)) {
-        cards[cardId].balance = prevBalance;
-        showResult('error', 'Payment Failed',
-          'Could not save the new card balance. Try again or check storage.');
+      const amount = roundCurrency(Math.min(available, paymentSession.remaining));
+      paymentSession.tenders.push({ type: 'gift', cardId: cardId, amount: amount });
+      paymentSession.remaining = roundCurrency(paymentSession.remaining - amount);
+
+      if (paymentSession.remaining <= 0) {
+        finishSale();
         return;
       }
 
-      const remaining = cards[cardId].balance;
-      cart = [];
-      renderCart();
-
-      const receipt = receiptLines.length
-        ? receiptLines.join('\n') + '\n\nCharged: ' + fmt(total) + '\nRemaining balance: ' + fmt(remaining)
-        : 'Charged: ' + fmt(total) + '\nRemaining balance: ' + fmt(remaining);
-      showResult('success', 'Payment Successful', receipt);
-      if (purchasedItems) {
-        announce(purchasedItems + '. Customer paid ' + fmt(total) + '.', { speak: true });
+      if (!dom.paymentDialog.open) {
+        appState = 'payment_rfid';
+        dom.paymentDialog.showModal();
       }
+      setCashPanelVisible(false);
+      updatePaymentDialog();
+      announce('Applied ' + fmt(amount) + ' from card ' + cardId + '. Remaining due ' + fmt(paymentSession.remaining) + '. Collect cash or tap another card.');
+    }
+
+    function takeCashTender() {
+      if (!paymentSession) return;
+      const remaining = paymentSession.remaining;
+      const received = Number(dom.cashReceived.value);
+      const receivedRounded = roundCurrency(received);
+      if (!Number.isFinite(received) || received <= 0 || receivedRounded <= 0) {
+        dom.cashTenderError.textContent = 'Enter the cash amount received.';
+        dom.cashReceived.focus();
+        return;
+      }
+      if (receivedRounded < remaining) {
+        paymentSession.tenders.push({ type: 'cash', amount: receivedRounded, received: receivedRounded, change: 0 });
+        paymentSession.remaining = roundCurrency(remaining - receivedRounded);
+        setCashPanelVisible(false);
+        updatePaymentDialog();
+        announce('Applied ' + fmt(receivedRounded) + ' cash. Remaining due ' + fmt(paymentSession.remaining) + '.');
+        return;
+      }
+      const applied = remaining;
+      const change = roundCurrency(Math.max(0, received - remaining));
+      paymentSession.tenders.push({
+        type: 'cash',
+        amount: applied,
+        received: roundCurrency(received),
+        change: change,
+      });
+      paymentSession.remaining = 0;
+      finishSale();
     }
 
     dom.chargeBtn.addEventListener('click', startPayment);
 
     document.getElementById('payment-cancel-btn').addEventListener('click', function() {
+      discardPaymentSession();
+      appState = 'idle';
       dom.paymentDialog.close();
     });
 
+    document.getElementById('cash-pay-btn').addEventListener('click', function() {
+      ensurePaymentSession();
+      setCashPanelVisible(true);
+    });
+    document.getElementById('cash-tender-back-btn').addEventListener('click', function() {
+      setCashPanelVisible(false);
+    });
+    document.getElementById('cash-exact-btn').addEventListener('click', function() {
+      if (!paymentSession) return;
+      const meta = getCurrencyMeta();
+      dom.cashReceived.value = paymentSession.remaining.toFixed(meta.fractionDigits);
+      dom.cashTenderError.textContent = '';
+      updateCashChangePreview();
+    });
+    document.getElementById('cash-tender-confirm-btn').addEventListener('click', takeCashTender);
+    dom.cashReceived.addEventListener('input', function() {
+      dom.cashTenderError.textContent = '';
+      updateCashChangePreview();
+    });
+    dom.cashReceived.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        takeCashTender();
+      }
+    });
+
     dom.paymentDialog.addEventListener('close', function() {
-      if (appState === 'payment_rfid') appState = 'idle';
+      setCashPanelVisible(false);
+      if (appState === 'payment_rfid') {
+        appState = 'idle';
+        discardPaymentSession();
+      }
     });
 
     /* ============================================================
@@ -2354,6 +2780,11 @@
       dom.resultIcon.textContent = type === 'success' ? '\u2713' : '\u2717';
       dom.resultTitle.textContent = title;
       dom.resultMessage.textContent = message;
+      if (dom.resultPrintBtn) {
+        const canPrint = type === 'success' && lastReceipt;
+        dom.resultPrintBtn.hidden = !canPrint;
+        if (canPrint) fillPrintReceipt(lastReceipt);
+      }
       dom.resultDialog.showModal();
       requestAnimationFrame(function() {
         document.getElementById('result-done-btn').focus();
@@ -2363,12 +2794,215 @@
     document.getElementById('result-done-btn').addEventListener('click', function() {
       dom.resultDialog.close();
     });
+    if (dom.resultPrintBtn) {
+      dom.resultPrintBtn.addEventListener('click', function() {
+        if (!lastReceipt) return;
+        fillPrintReceipt(lastReceipt);
+        window.print();
+      });
+    }
 
     function closeAllDialogs() {
-      [dom.cameraDialog, dom.paymentDialog, dom.resultDialog, dom.infoDialog, dom.settingsDialog, dom.cashEditDialog, dom.adminDialog, dom.manualDialog, dom.confirmDialog].forEach(function(d) {
-        if (d.open) d.close();
+      [dom.cameraDialog, dom.paymentDialog, dom.resultDialog, dom.infoDialog, dom.settingsDialog, dom.cashEditDialog, dom.adminDialog, dom.manualDialog, dom.confirmDialog, dom.pinDialog].forEach(function(d) {
+        if (d && d.open) d.close();
       });
       stopCameraScanner();
+    }
+
+    function fillPrintReceipt(receipt) {
+      if (!dom.printReceipt || !receipt) return;
+      const when = new Date(receipt.at || Date.now());
+      const rows = (receipt.items || []).map(function(item) {
+        return '<tr><td>' + escapeHtml(item.name) + ' × ' + item.qty + '</td><td>' +
+          escapeHtml(fmt(item.lineTotal)) + '</td></tr>';
+      }).join('');
+      const tenderRows = (receipt.tenders || []).map(function(t) {
+        let extra = '';
+        if (t.type === 'gift' && Number.isFinite(t.remainingBalance)) {
+          extra = ' (card remaining ' + fmt(t.remainingBalance) + ')';
+        }
+        return '<div><span>' + escapeHtml(describeTender(t) + extra) + '</span></div>';
+      }).join('');
+      dom.printReceipt.innerHTML =
+        '<h1>Graham Checkout</h1>' +
+        '<p class="print-meta">' + escapeHtml(when.toLocaleString()) + '</p>' +
+        '<table><thead><tr><th>Item</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<div class="print-totals">' +
+          '<div><span>Subtotal</span><span>' + escapeHtml(fmt(receipt.subtotal)) + '</span></div>' +
+          '<div><span>Tax</span><span>' + escapeHtml(fmt(receipt.tax)) + '</span></div>' +
+          '<div><strong>Total</strong><strong>' + escapeHtml(fmt(receipt.total)) + '</strong></div>' +
+          tenderRows +
+        '</div>';
+    }
+
+    function loadCachedRates() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(RATES_STORAGE_KEY) || 'null');
+        if (parsed && parsed.rates && typeof parsed.rates === 'object') {
+          liveRatesCache = parsed;
+        }
+      } catch {
+        liveRatesCache = null;
+      }
+      updateRatesStatus();
+    }
+
+    function updateRatesStatus() {
+      if (!dom.ratesStatus) return;
+      if (liveRatesCache && liveRatesCache.fetchedAt) {
+        const d = new Date(liveRatesCache.fetchedAt);
+        dom.ratesStatus.textContent = 'Rates as of ' + d.toLocaleString();
+      } else {
+        dom.ratesStatus.textContent = 'Using built-in rates (offline)';
+      }
+    }
+
+    async function refreshExchangeRates(options) {
+      const announceResult = options && options.announce;
+      try {
+        const data = await fetchWithTimeout(
+          'https://api.frankfurter.app/latest?from=USD&to=CAD,EUR,GBP,AUD,JPY',
+          {},
+          5000
+        ).then(function(r) {
+          if (!r.ok) throw new Error('Rates unavailable');
+          return r.json();
+        });
+        if (!data || !data.rates) throw new Error('Rates unavailable');
+        liveRatesCache = {
+          rates: data.rates,
+          fetchedAt: Date.now(),
+          date: data.date || '',
+        };
+        try { localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(liveRatesCache)); } catch {}
+        updateRatesStatus();
+        if (announceResult) announce('Exchange rates updated.');
+      } catch {
+        updateRatesStatus();
+        if (announceResult) announce('Could not refresh rates. Using saved or built-in rates.');
+      }
+    }
+
+    function hasAdminPin() {
+      return !!(appSettings && appSettings.adminPin && appSettings.adminPin.hash);
+    }
+
+    function randomSalt() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+
+    async function hashPin(pin, salt) {
+      const encoded = new TextEncoder().encode(String(salt) + String(pin));
+      const buf = await crypto.subtle.digest('SHA-256', encoded);
+      return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+
+    function normalizePin(value) {
+      return String(value || '').replace(/\D/g, '');
+    }
+
+    function updatePinStatus() {
+      if (!dom.pinStatus || !dom.pinSetBtn) return;
+      if (hasAdminPin()) {
+        dom.pinStatus.textContent = 'PIN is set. Unlock lasts until this tab is closed.';
+        dom.pinSetBtn.textContent = 'Change PIN';
+      } else {
+        dom.pinStatus.textContent = 'No PIN set';
+        dom.pinSetBtn.textContent = 'Set PIN';
+      }
+    }
+
+    function persistAdminPin(pinRecord) {
+      const next = sanitizeSettings(Object.assign({}, appSettings, { adminPin: pinRecord }));
+      if (!saveSettings(next)) return false;
+      appSettings = next;
+      updatePinStatus();
+      return true;
+    }
+
+    function openPinDialog(mode) {
+      pinDialogMode = mode || 'unlock';
+      dom.pinInput.value = '';
+      dom.pinError.textContent = '';
+      if (pinDialogMode === 'unlock') dom.pinDialogTitle.textContent = 'Enter Admin PIN';
+      else if (pinDialogMode === 'set') dom.pinDialogTitle.textContent = 'Set Admin PIN';
+      else if (pinDialogMode === 'change-current') dom.pinDialogTitle.textContent = 'Current Admin PIN';
+      else dom.pinDialogTitle.textContent = 'New Admin PIN';
+      if (!dom.pinDialog.open) dom.pinDialog.showModal();
+      requestAnimationFrame(function() { dom.pinInput.focus(); });
+    }
+
+    function openAdminPanel() {
+      clearAdminAddCardError();
+      if (dom.adminNewCardBalance) {
+        dom.adminNewCardBalance.placeholder = String(convertUsdToCurrency(50));
+      }
+      renderAdminCards();
+      dom.adminDialog.showModal();
+      requestAnimationFrame(function() {
+        document.getElementById('seed-btn').focus();
+      });
+    }
+
+    async function requestAdminAccess() {
+      if (!hasAdminPin() || adminUnlocked) {
+        openAdminPanel();
+        return;
+      }
+      openPinDialog('unlock');
+    }
+
+    async function submitPinDialog() {
+      const pin = normalizePin(dom.pinInput.value);
+      if (pin.length < 4 || pin.length > 8) {
+        dom.pinError.textContent = 'PIN must be 4 to 8 digits.';
+        dom.pinInput.focus();
+        return;
+      }
+
+      try {
+        if (pinDialogMode === 'unlock') {
+          const ok = await hashPin(pin, appSettings.adminPin.salt).then(function(hash) {
+            return hash === appSettings.adminPin.hash;
+          });
+          if (!ok) {
+            dom.pinError.textContent = 'Incorrect PIN.';
+            dom.pinInput.value = '';
+            dom.pinInput.focus();
+            return;
+          }
+          adminUnlocked = true;
+          dom.pinDialog.close();
+          openAdminPanel();
+          announce('Admin unlocked.');
+          return;
+        }
+
+        if (pinDialogMode === 'change-current') {
+          const ok = await hashPin(pin, appSettings.adminPin.salt).then(function(hash) {
+            return hash === appSettings.adminPin.hash;
+          });
+          if (!ok) {
+            dom.pinError.textContent = 'Incorrect PIN.';
+            dom.pinInput.value = '';
+            dom.pinInput.focus();
+            return;
+          }
+          openPinDialog('set');
+          return;
+        }
+
+        const salt = randomSalt();
+        const hash = await hashPin(pin, salt);
+        if (!persistAdminPin({ salt: salt, hash: hash })) return;
+        adminUnlocked = true;
+        dom.pinDialog.close();
+        announce('Admin PIN saved.');
+      } catch {
+        dom.pinError.textContent = 'Could not verify PIN on this device.';
+      }
     }
 
     /* ============================================================
@@ -2670,15 +3304,7 @@
     }
 
     dom.adminBtn.addEventListener('click', function() {
-      clearAdminAddCardError();
-      if (dom.adminNewCardBalance) {
-        dom.adminNewCardBalance.placeholder = String(convertUsdToCurrency(50));
-      }
-      renderAdminCards();
-      dom.adminDialog.showModal();
-      requestAnimationFrame(function() {
-        document.getElementById('seed-btn').focus();
-      });
+      requestAdminAccess();
     });
 
     dom.adminCardsList.addEventListener('click', function(e) {
@@ -2719,6 +3345,22 @@
 
     document.getElementById('settings-close-btn').addEventListener('click', closeSettingsDialog);
     document.getElementById('settings-done-btn').addEventListener('click', closeSettingsDialog);
+    document.getElementById('rates-refresh-btn').addEventListener('click', function() {
+      refreshExchangeRates({ announce: true });
+    });
+    document.getElementById('pin-set-btn').addEventListener('click', function() {
+      openPinDialog(hasAdminPin() ? 'change-current' : 'set');
+    });
+    document.getElementById('pin-cancel-btn').addEventListener('click', function() {
+      if (dom.pinDialog.open) dom.pinDialog.close();
+    });
+    document.getElementById('pin-submit-btn').addEventListener('click', submitPinDialog);
+    dom.pinInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitPinDialog();
+      }
+    });
 
     document.getElementById('admin-close-btn').addEventListener('click', function() {
       dom.adminDialog.close();
@@ -2809,12 +3451,17 @@
     function initApp() {
       appSettings = getSettings();
       applyThemePreference();
+      loadCachedRates();
       syncSettingsForm();
       updateCurrencyUiText();
       updateTaxLabel();
       cart = loadPersistedCart();
       renderCart();
       ensureClassroomLoaded();
+      refreshExchangeRates();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      }
       if (!localStorage.getItem(WELCOME_SEEN_KEY)) {
         openInfoDialog('welcome');
       }

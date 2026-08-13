@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Graham Checkout">
+  <rect width="180" height="180" rx="36" fill="#006aff"/>
+  <rect x="42" y="58" width="96" height="72" rx="10" fill="none" stroke="#fff" stroke-width="8"/>
+  <path d="M62 58v-8c0-14 12-26 28-26s28 12 28 26v8" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <rect x="70" y="86" width="8" height="28" rx="2" fill="#fff"/>
+  <rect x="86" y="86" width="8" height="28" rx="2" fill="#fff"/>
+  <rect x="102" y="86" width="8" height="28" rx="2" fill="#fff"/>
+</svg>

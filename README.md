@@ -1,6 +1,6 @@
 # Graham Checkout
 
-A browser-based Point of Sale system built as a single HTML file. Designed for iPadOS Safari with VoiceOver screen reader support, USB barcode/RFID scanner input, and camera-based scanning.
+A browser-based Point of Sale system built as a static web app. Designed for iPadOS Safari with VoiceOver screen reader support, USB barcode/RFID scanner input, and camera-based scanning.
 
 ## Features
 
@@ -9,16 +9,22 @@ A browser-based Point of Sale system built as a single HTML file. Designed for i
 - **Deterministic pricing algorithm** generates consistent prices from product category, brand, and barcode seed
 - **Manual product entry** from the main screen, or as a fallback when a barcode isn't found
 - **Quantity controls** on each cart line, with confirmation before clearing a sale
-- **Gift card payments** via USB RFID reader, or QR code scanned with the device camera
+- **Gift card, cash, and split tender** — RFID, payment QR, or cash with change; a short gift-card balance can be applied first
+- **Printable receipts** after a successful sale (AirPrint on iPad)
 - **QR code generation** for gift cards in the admin panel
 - **Admin card registration** by tapping an RFID card or entering an ID and starting balance
+- **Optional Admin PIN** (classroom deterrent stored on-device; not encryption)
 - **Settings** for theme, currency, tax rate, pricing bias, voice announcements, and missing-product behavior
+- **Live exchange rates** from the ECB via Frankfurter, cached on-device, with built-in fallbacks when offline
+- **Offline-capable PWA** after the first online visit (Add to Home Screen on iPad)
 - **localStorage persistence** for inventory, gift card balances, settings, and the in-progress cart
 - **Screen reader optimized** with semantic HTML, ARIA live regions, and native `<dialog>` focus trapping
 
 ## Deployment
 
-This is a single `index.html` file plus `classroom-comprehensive-inventory.json`, with no build step. Serve both from any static host.
+Serve the repository root from any static host (GitHub Pages included). There is no build step.
+
+Needed files: `index.html`, `classroom-comprehensive-inventory.json`, `manifest.webmanifest`, `sw.js`, `icon.svg`, and `apple-touch-icon.png`.
 
 **GitHub Pages:**
 
@@ -26,6 +32,12 @@ This is a single `index.html` file plus `classroom-comprehensive-inventory.json`
 2. Go to Settings > Pages
 3. Set Source to your main branch, root `/`
 4. Access at `https://<username>.github.io/<repository-name>/`
+
+**Add to Home Screen (iPad Safari):**
+
+1. Open the deployed site once while online so the service worker can cache the app shell
+2. Tap Share → Add to Home Screen
+3. Later launches work offline for scanning the classroom list, cart, cash, and stored gift cards. Product APIs still need a network, and fall back to auto-generate or manual entry.
 
 ## Usage
 
@@ -35,6 +47,7 @@ This is a single `index.html` file plus `classroom-comprehensive-inventory.json`
 2. On first launch, a welcome dialog explains lookup and checkout
 3. Tap **Admin** in the top-right corner
 4. Tap **Seed Test Data** to load sample gift cards ($50 equivalent each) and inventory items, or tap an RFID card to register it
+5. Optionally set an **Admin PIN** in Settings so students cannot edit gift-card balances. Clearing Safari site data removes the PIN.
 
 ### Scanning Products
 
@@ -50,11 +63,13 @@ This is a single `index.html` file plus `classroom-comprehensive-inventory.json`
 
 1. Adjust quantities with **+** / **−** on each line if needed
 2. Tap **Charge** when the cart has items
-3. The payment dialog offers two options:
+3. Pay remaining amount with any mix of:
    - **Tap RFID Card** — scan a gift card with the USB RFID reader
    - **Scan QR Code** — use the camera to scan a gift card QR code
-4. On successful payment, the receipt, remaining balance, and a cleared cart are shown
-5. If the page reloads before payment, the current sale is restored on this device
+   - **Pay Cash** — enter amount received (or Exact); change is shown when over-tendered
+4. If a gift card covers only part of the total, the remainder stays due until cash or another card finishes the sale. Cancel discards unpaid tenders and does not change stored card balances.
+5. On success, review the receipt and tap **Print receipt** if you want a paper copy
+6. If the page reloads before payment, the current sale is restored on this device
 
 ### Admin Panel
 
@@ -62,6 +77,11 @@ This is a single `index.html` file plus `classroom-comprehensive-inventory.json`
 - **Add Gift Card** registers a new ID and starting balance. With Admin open, tap an RFID card to register it immediately.
 - **Generate QR** creates a scannable QR code for any gift card, encoding its ID
 - **Clear Saved Products** removes remembered lookups on this device. The classroom inventory file is not deleted.
+- If a PIN is set, Admin asks for it once per tab session.
+
+### Currency rates
+
+Settings shows when rates were last fetched. **Refresh rates** updates USD→CAD/EUR/GBP/AUD/JPY from [Frankfurter](https://www.frankfurter.app/) (ECB data, no API key). Switching currency uses the latest cached rate; an in-progress cart is not silently repriced when rates refresh in the background. Offline, the app uses the last cached rates or built-in fallbacks.
 
 ## Tech Stack
 
@@ -70,6 +90,7 @@ This is a single `index.html` file plus `classroom-comprehensive-inventory.json`
 - [qrcode.js](https://github.com/davidshimjs/qrcodejs) (CDN) — QR code image generation
 - [Open Food Facts API](https://world.openfoodfacts.org/) — product data
 - [Open Library API](https://openlibrary.org/dev/docs/api/books) — ISBN / book lookup
+- [Frankfurter](https://www.frankfurter.app/) — exchange rates
 
 ## Hardware
 
