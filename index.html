@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Graham Checkout">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+  <meta name="format-detection" content="telephone=no">
   <title>Graham Checkout</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -50,22 +57,31 @@
 
     html, body {
       height: 100%;
+      height: 100dvh;
       font-family: var(--font);
       background: var(--bg);
       color: var(--text);
       overflow: hidden;
     }
 
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       padding: 12px 24px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow);
       position: relative;
       z-index: 10;
+      flex-shrink: 0;
     }
 
     header h1 {
@@ -77,6 +93,8 @@
     .header-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
     }
 
@@ -177,8 +195,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 16px;
       padding: 16px;
-      height: calc(100vh - 50px);
-      height: calc(100dvh - 50px);
+      flex: 1;
+      min-height: 0;
     }
 
     /* ===== Cart Section (Left Panel) ===== */
@@ -190,6 +208,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-height: 0;
     }
 
     .cart-header {
@@ -242,6 +261,38 @@
       font-size: 14px;
       border-bottom: 1px solid var(--row-border);
       vertical-align: middle;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      line-height: 1;
+    }
+
+    .qty-btn:hover:not(:disabled),
+    .qty-btn:active:not(:disabled) { background: var(--bg); }
+
+    .qty-value {
+      min-width: 1.5em;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
     }
 
     .cart-items tbody td:nth-child(2),
@@ -312,6 +363,8 @@
       background: var(--surface);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow);
+      min-height: 0;
+      overflow: auto;
     }
 
     .total-display {
@@ -336,6 +389,14 @@
     }
 
     .actions-spacer { flex: 1; }
+
+    .lookup-status {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-height: 1.25em;
+      margin: 0;
+    }
 
     /* ===== Buttons ===== */
 
@@ -480,7 +541,7 @@
     .form-group input {
       width: 100%;
       padding: 10px 12px;
-      font-size: 15px;
+      font-size: 16px;
       font-family: var(--font);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -666,9 +727,35 @@
       font-size: 14px;
     }
 
+    .admin-hint {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin: 10px 0 0;
+    }
+
+    .admin-add-card {
+      margin-top: 8px;
+    }
+
+    .admin-inventory-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
     /* ===== Settings Dialog ===== */
 
-    #settings-dialog { max-width: 480px; }
+    #confirm-dialog { max-width: 420px; }
+
+    #confirm-dialog-message {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
 
     .settings-grid {
       display: grid;
@@ -681,7 +768,7 @@
     .settings-grid select {
       width: 100%;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 16px;
       font-family: var(--font);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -765,6 +852,7 @@
     .btn:focus-visible,
     .dialog-close:focus-visible,
     .delete-btn:focus-visible,
+    .qty-btn:focus-visible,
     input:focus-visible,
     select:focus-visible {
       outline: 2px solid var(--accent);
@@ -828,9 +916,13 @@
         <div class="total-amount" id="total-display">$0.00</div>
       </div>
       <div class="actions-spacer"></div>
+      <p id="lookup-status" class="lookup-status" role="status" aria-live="polite"></p>
       <button type="button" id="camera-btn" class="btn btn-accent btn-lg">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         Scan with Camera
+      </button>
+      <button type="button" id="manual-add-btn" class="btn btn-outline btn-lg">
+        Add Item Manually
       </button>
       <button type="button" id="charge-btn" class="btn btn-success btn-lg" disabled>
         Charge $0.00
@@ -852,7 +944,9 @@
         <li>Items you have scanned before are remembered on this device.</li>
         <li>Otherwise the app looks up products online (Open Food, Beauty, and Products Facts, or Open Library for book ISBNs). Prices are generated for practice, not real retail prices.</li>
         <li>If nothing matches, the app can auto-generate a plausible practice name and price, or you can switch to manual entry in Settings.</li>
-        <li>Open <strong>Admin</strong> to seed sample gift cards and demo products.</li>
+        <li>Open <strong>Admin</strong> to seed sample gift cards, register RFID cards, and clear saved products. With Admin open, tap a card to add it.</li>
+        <li>Use <strong>+</strong> and <strong>−</strong> on a line to change quantity, or <strong>Add Item Manually</strong> when there is no barcode.</li>
+        <li>The current sale is remembered on this device if the page reloads before payment.</li>
       </ul>
     </div>
     <p class="help-contact">Need help? Email <a href="mailto:grahamthetvi@icloud.com">grahamthetvi@icloud.com</a></p>
@@ -866,7 +960,7 @@
     <h2 id="manual-dialog-title">Add Product</h2>
     <div class="form-group">
       <label for="manual-barcode">Barcode</label>
-      <input type="text" id="manual-barcode" readonly>
+      <input type="text" id="manual-barcode" autocomplete="off" placeholder="Optional if adding without a scan">
     </div>
     <div class="form-group">
       <label for="manual-name">Product Name</label>
@@ -924,9 +1018,29 @@
       <button type="button" class="dialog-close" aria-label="Close admin panel" id="admin-close-btn">&times;</button>
     </div>
     <button type="button" class="btn btn-accent full-width-btn" id="seed-btn">Seed Test Data</button>
+    <p class="admin-hint">Seeding resets the three demo gift cards to a $50 equivalent and adds three sample products. Existing cards with other IDs are kept.</p>
+    <h3>Add Gift Card</h3>
+    <p class="admin-hint">Tap an RFID card while this panel is open to register it, or enter an ID below.</p>
+    <div class="admin-add-card">
+      <div class="form-group">
+        <label for="admin-new-card-id">Card ID</label>
+        <input type="text" id="admin-new-card-id" autocomplete="off" spellcheck="false" placeholder="Scan or type card ID">
+      </div>
+      <div class="form-group">
+        <label for="admin-new-card-balance">Starting Balance</label>
+        <input type="number" id="admin-new-card-balance" step="0.01" min="0" placeholder="50.00" inputmode="decimal">
+      </div>
+      <p id="admin-add-card-error" class="admin-empty-text" role="alert" aria-live="polite"></p>
+      <button type="button" class="btn btn-outline full-width-btn" id="admin-add-card-btn">Add Gift Card</button>
+    </div>
     <h3>Gift Cards</h3>
     <div id="admin-cards-list">
       <p class="admin-empty-text">No gift cards found. Seed test data first.</p>
+    </div>
+    <h3>Saved Products</h3>
+    <div class="admin-inventory-row">
+      <p id="admin-inventory-count" class="admin-empty-text">0 products saved on this device.</p>
+      <button type="button" class="btn btn-sm btn-outline" id="clear-inventory-btn">Clear Saved Products</button>
     </div>
   </dialog>
 
@@ -1020,6 +1134,16 @@
     <button type="button" class="btn btn-accent full-width-btn" id="result-done-btn">Done</button>
   </dialog>
 
+  <!-- Confirm Dialog -->
+  <dialog id="confirm-dialog" aria-modal="true" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+    <h2 id="confirm-dialog-title">Confirm</h2>
+    <p id="confirm-dialog-message" class="info-dialog-body"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" id="confirm-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-accent" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </dialog>
+
   <!-- Screen reader announcements -->
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text"></div>
 
@@ -1035,7 +1159,11 @@
     let appSettings = null;
     let activeCashEditCardId = '';
     let barcodeScanChain = Promise.resolve();
+    let pendingCameraScan = null;
+    let confirmResolver = null;
     const SETTINGS_STORAGE_KEY = 'grahamCheckoutSettings';
+    const CART_STORAGE_KEY = 'grahamCheckoutCart';
+    const TEST_CARD_IDS = ['A1B2C3D4', 'E5F6G7H8', 'I9J0K1L2'];
     const CURRENCY_OPTIONS = {
       USD: { rate: 1, locale: 'en-US', fractionDigits: 2 },
       CAD: { rate: 1.36, locale: 'en-CA', fractionDigits: 2 },
@@ -1071,6 +1199,8 @@
       chargeBtn:      document.getElementById('charge-btn'),
       clearBtn:       document.getElementById('clear-btn'),
       cameraBtn:      document.getElementById('camera-btn'),
+      manualAddBtn:   document.getElementById('manual-add-btn'),
+      lookupStatus:   document.getElementById('lookup-status'),
       adminBtn:       document.getElementById('admin-btn'),
       helpBtn:        document.getElementById('help-btn'),
       settingsBtn:    document.getElementById('settings-btn'),
@@ -1083,18 +1213,26 @@
       cashEditDialog: document.getElementById('cash-edit-dialog'),
       settingsDialog: document.getElementById('settings-dialog'),
       resultDialog:   document.getElementById('result-dialog'),
+      confirmDialog:  document.getElementById('confirm-dialog'),
+      confirmTitle:   document.getElementById('confirm-dialog-title'),
+      confirmMessage: document.getElementById('confirm-dialog-message'),
+      confirmOkBtn:   document.getElementById('confirm-ok-btn'),
       cameraTitle:    document.getElementById('camera-title'),
       paymentTotal:   document.getElementById('payment-total'),
       announcer:      document.getElementById('announcer'),
       resultIcon:     document.getElementById('result-icon'),
       resultTitle:    document.getElementById('result-title'),
-    resultMessage:  document.getElementById('result-message'),
-    manualFormErrors: document.getElementById('manual-form-errors'),
-    manualBarcode:  document.getElementById('manual-barcode'),
+      resultMessage:  document.getElementById('result-message'),
+      manualFormErrors: document.getElementById('manual-form-errors'),
+      manualBarcode:  document.getElementById('manual-barcode'),
       manualName:     document.getElementById('manual-name'),
       manualPrice:    document.getElementById('manual-price'),
       manualPriceLabel: document.getElementById('manual-price-label'),
       adminCardsList: document.getElementById('admin-cards-list'),
+      adminNewCardId: document.getElementById('admin-new-card-id'),
+      adminNewCardBalance: document.getElementById('admin-new-card-balance'),
+      adminAddCardError: document.getElementById('admin-add-card-error'),
+      adminInventoryCount: document.getElementById('admin-inventory-count'),
       cashEditCardId: document.getElementById('cash-edit-card-id'),
       cashEditCurrentBalance: document.getElementById('cash-edit-current-balance'),
       cashEditDelta: document.getElementById('cash-edit-delta'),
@@ -1139,6 +1277,45 @@
 
     function notifyStorageFailure() {
       announce('Could not save data. Storage may be full or unavailable.');
+    }
+
+    function setLookupStatus(message) {
+      if (!dom.lookupStatus) return;
+      dom.lookupStatus.textContent = message || '';
+    }
+
+    function cardQrElementId(cardId) {
+      return 'qr-' + encodeURIComponent(String(cardId)).replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function resolveConfirm(result) {
+      if (!confirmResolver) return;
+      const resolve = confirmResolver;
+      confirmResolver = null;
+      resolve(Boolean(result));
+    }
+
+    function askConfirm(title, message, confirmLabel, options) {
+      if (confirmResolver) resolveConfirm(false);
+      if (dom.confirmDialog.open) {
+        try { dom.confirmDialog.close(); } catch {}
+      }
+      dom.confirmTitle.textContent = title || 'Confirm';
+      dom.confirmMessage.textContent = message || '';
+      dom.confirmOkBtn.textContent = confirmLabel || 'Confirm';
+      dom.confirmOkBtn.className = (options && options.danger) ? 'btn btn-danger' : 'btn btn-accent';
+      return new Promise(function(resolve) {
+        confirmResolver = resolve;
+        try {
+          dom.confirmDialog.showModal();
+          requestAnimationFrame(function() {
+            document.getElementById('confirm-cancel-btn').focus();
+          });
+        } catch {
+          confirmResolver = null;
+          resolve(window.confirm((title ? title + '\n\n' : '') + (message || '')));
+        }
+      });
     }
 
     function fetchWithTimeout(url, options, timeoutMs) {
@@ -1290,6 +1467,42 @@
       }
     }
 
+    function storeInventoryItem(inventory, scanned, item) {
+      getBarcodeVariants(scanned).forEach(function(code) {
+        inventory[code] = item;
+      });
+      if (item && item.barcode) inventory[item.barcode] = item;
+    }
+
+    function loadPersistedCart() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(function(item) {
+          return item && item.name && Number.isFinite(Number(item.price)) && Number(item.qty) > 0;
+        }).map(function(item) {
+          return {
+            barcode: String(item.barcode || ''),
+            name: String(item.name),
+            price: Number(item.price),
+            qty: Math.max(1, Math.floor(Number(item.qty))),
+          };
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    function persistCart() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        return true;
+      } catch {
+        notifyStorageFailure();
+        return false;
+      }
+    }
+
     function sanitizeSettings(value) {
       const settings = Object.assign({}, DEFAULT_SETTINGS, value || {});
       if (!['auto', 'light', 'dark'].includes(settings.theme)) settings.theme = DEFAULT_SETTINGS.theme;
@@ -1420,8 +1633,21 @@
       data = data.trim();
       if (!data) return;
 
-      if (dom.manualDialog.open || dom.adminDialog.open || dom.cashEditDialog.open || dom.infoDialog.open || dom.settingsDialog.open) return;
+      if (dom.confirmDialog.open || dom.cashEditDialog.open || dom.infoDialog.open || dom.settingsDialog.open) return;
       if (dom.cameraDialog.open || dom.resultDialog.open) return;
+
+      if (dom.adminDialog.open) {
+        registerGiftCardFromScan(data);
+        return;
+      }
+
+      if (dom.manualDialog.open) {
+        if (!dom.manualBarcode.readOnly) {
+          dom.manualBarcode.value = data;
+          announce('Barcode ' + data + ' entered.');
+        }
+        return;
+      }
 
       if (appState === 'payment_rfid' || appState === 'payment_qr') {
         processCardPayment(data);
@@ -1547,16 +1773,14 @@
         if (classroomName) {
           const price = calculatePrice(code, [], '');
           const item = { barcode: code, name: classroomName, price: price };
-          getBarcodeVariants(scanned).forEach(function(k) {
-            inventory[k] = item;
-          });
-          inventory[code] = item;
+          storeInventoryItem(inventory, scanned, item);
           saveInventory(inventory);
           addToCart(item);
           return;
         }
       }
 
+      setLookupStatus('Looking up product…');
       announce('Looking up product\u2026');
 
       try {
@@ -1568,24 +1792,21 @@
         const price = calculatePrice(resolvedBarcode, categories, brand);
         const item = { barcode: resolvedBarcode, name, price };
 
-        getBarcodeVariants(scanned).forEach(function(code) {
-          inventory[code] = item;
-        });
-        inventory[resolvedBarcode] = item;
+        storeInventoryItem(inventory, scanned, item);
         saveInventory(inventory);
         addToCart(item);
       } catch {
         if (appSettings && appSettings.noResultBehavior === 'auto_generate') {
           const generated = generateAutoListing(scanned);
-          getBarcodeVariants(scanned).forEach(function(code) {
-            inventory[code] = generated;
-          });
+          storeInventoryItem(inventory, scanned, generated);
           saveInventory(inventory);
           addToCart(generated);
           announce('Product not found. Added ' + generated.name + ' for ' + fmt(generated.price) + '.', { speak: true });
         } else {
           openManualEntry(scanned);
         }
+      } finally {
+        setLookupStatus('');
       }
     }
 
@@ -1646,6 +1867,7 @@
         name: entry.title || 'Unknown Book',
         categories: ['books'],
         brand: (entry.authors || []).map(a => a.name).join(', '),
+        barcode: isbn,
       };
     }
 
@@ -1773,6 +1995,19 @@
       announce('Removed ' + name);
     }
 
+    function changeQty(index, delta) {
+      const item = cart[index];
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        removeFromCart(index);
+        return;
+      }
+      item.qty = nextQty;
+      renderCart();
+      announce(item.name + ' quantity ' + item.qty);
+    }
+
     function clearCart() {
       if (cart.length === 0) return;
       cart = [];
@@ -1788,6 +2023,7 @@
         const line = cart[i];
         subtotal += line.price * line.qty;
       }
+      subtotal = roundCurrency(subtotal, currencyCode);
       const tax = roundCurrency(subtotal * rate / 100, currencyCode);
       const total = roundCurrency(subtotal + tax, currencyCode);
       return { subtotal: subtotal, tax: tax, total: total };
@@ -1816,9 +2052,15 @@
           '<tr>' +
             '<td>' + escapeHtml(item.name) + '</td>' +
             '<td>' + fmt(item.price) + '</td>' +
-            '<td>' + item.qty + '</td>' +
-            '<td>' + fmt(item.price * item.qty) + '</td>' +
-            '<td><button class="delete-btn" aria-label="Remove ' + escapeHtml(item.name) +
+            '<td><div class="qty-controls">' +
+              '<button type="button" class="qty-btn" data-action="dec" data-index="' + i +
+                '" aria-label="Decrease quantity of ' + escapeHtml(item.name) + '">\u2212</button>' +
+              '<span class="qty-value" aria-label="Quantity ' + item.qty + '">' + item.qty + '</span>' +
+              '<button type="button" class="qty-btn" data-action="inc" data-index="' + i +
+                '" aria-label="Increase quantity of ' + escapeHtml(item.name) + '">+</button>' +
+            '</div></td>' +
+            '<td>' + fmt(roundCurrency(item.price * item.qty)) + '</td>' +
+            '<td><button type="button" class="delete-btn" aria-label="Remove ' + escapeHtml(item.name) +
               '" data-index="' + i + '">' +
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
               'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1843,9 +2085,17 @@
       dom.cartTotalsLive.textContent =
         'Subtotal ' + fmt(sub) + ', tax ' + taxPct + ' percent, ' + fmt(tax) + ', total ' + fmt(total) + ', ' +
         totalItems + ' item' + (totalItems !== 1 ? 's' : '') + ' in cart';
+      persistCart();
     }
 
     dom.cartBody.addEventListener('click', function(e) {
+      const qtyBtn = e.target.closest('.qty-btn');
+      if (qtyBtn) {
+        const index = parseInt(qtyBtn.dataset.index, 10);
+        const action = qtyBtn.dataset.action;
+        changeQty(index, action === 'inc' ? 1 : -1);
+        return;
+      }
       const btn = e.target.closest('.delete-btn');
       if (btn) removeFromCart(parseInt(btn.dataset.index, 10));
     });
@@ -1876,18 +2126,23 @@
       field.focus();
     }
 
-    function openManualEntry(barcode) {
+    function openManualEntry(barcode, options) {
+      const scanned = String(barcode || '').trim();
+      const fromButton = options && options.fromButton;
       clearManualEntryErrors();
-      dom.manualBarcode.value = barcode;
+      dom.manualBarcode.value = scanned;
+      dom.manualBarcode.readOnly = Boolean(scanned) && !fromButton;
       dom.manualName.value = '';
       dom.manualPrice.value = '';
       dom.manualDialog.showModal();
-      dom.manualName.focus();
-      announce('Product not found. Enter name and price manually.');
+      (scanned ? dom.manualName : dom.manualBarcode).focus();
+      announce(fromButton
+        ? 'Enter a product name and price. Barcode is optional.'
+        : 'Product not found. Enter name and price manually.');
     }
 
     document.getElementById('manual-save-btn').addEventListener('click', function() {
-      const barcode = dom.manualBarcode.value.trim();
+      let barcode = dom.manualBarcode.value.trim();
       const name = dom.manualName.value.trim();
       const price = parseFloat(dom.manualPrice.value);
 
@@ -1900,10 +2155,11 @@
         setManualEntryError('Enter a valid price greater than zero.', 'manual-price');
         return;
       }
+      if (!barcode) barcode = 'MANUAL-' + Date.now();
 
       const item = { barcode, name, price: roundCurrency(price) };
       const inv = getInventory();
-      inv[barcode] = item;
+      storeInventoryItem(inv, barcode, item);
       if (!saveInventory(inv)) return;
 
       dom.manualDialog.close();
@@ -1953,10 +2209,11 @@
       cardId = cardId.trim();
       const cards = getGiftCards();
       const total = getTotal();
-      const purchasedItems = cart.map(function(item) {
-        const lineTotal = item.price * item.qty;
-        return item.qty + ' x ' + item.name + ' for ' + fmt(lineTotal);
-      }).join('. ');
+      const receiptLines = cart.map(function(item) {
+        const lineTotal = roundCurrency(item.price * item.qty);
+        return item.qty + ' x ' + item.name + ' — ' + fmt(lineTotal);
+      });
+      const purchasedItems = receiptLines.join('. ');
 
       closeAllDialogs();
       appState = 'idle';
@@ -1987,8 +2244,10 @@
       cart = [];
       renderCart();
 
-      showResult('success', 'Payment Successful',
-        'Charged: ' + fmt(total) + '\nRemaining balance: ' + fmt(remaining));
+      const receipt = receiptLines.length
+        ? receiptLines.join('\n') + '\n\nCharged: ' + fmt(total) + '\nRemaining balance: ' + fmt(remaining)
+        : 'Charged: ' + fmt(total) + '\nRemaining balance: ' + fmt(remaining);
+      showResult('success', 'Payment Successful', receipt);
       if (purchasedItems) {
         announce(purchasedItems + '. Customer paid ' + fmt(total) + '.', { speak: true });
       }
@@ -2013,6 +2272,7 @@
         return;
       }
 
+      pendingCameraScan = null;
       appState = context;
       dom.cameraTitle.textContent = context === 'payment_qr' ? 'Scan Payment QR' : 'Scan Product';
       dom.cameraDialog.showModal();
@@ -2022,19 +2282,21 @@
         requestAnimationFrame(function() {
           document.getElementById('camera-viewfinder').innerHTML = '';
           html5QrCode = new Html5Qrcode('camera-viewfinder');
+          let handled = false;
           html5QrCode.start(
             { facingMode: 'environment' },
             { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
             function(decodedText) {
+              if (handled) return;
+              handled = true;
+              pendingCameraScan = { text: decodedText, context: context };
               stopCameraScanner();
-              dom.cameraDialog.close();
-              handleScan(decodedText);
+              if (dom.cameraDialog.open) dom.cameraDialog.close();
             },
             function() {}
           ).catch(function() {
             announce('Camera access denied or unavailable.');
-            dom.cameraDialog.close();
-            appState = 'idle';
+            if (dom.cameraDialog.open) dom.cameraDialog.close();
           });
         });
       });
@@ -2063,9 +2325,25 @@
 
     dom.cameraDialog.addEventListener('close', function() {
       stopCameraScanner();
-      if (appState === 'scanning_product' || appState === 'payment_qr') {
-        appState = 'idle';
+      const pending = pendingCameraScan;
+      pendingCameraScan = null;
+      if (pending && pending.text) {
+        if (pending.context === 'payment_qr') {
+          processCardPayment(pending.text);
+        } else {
+          appState = 'idle';
+          barcodeScanChain = barcodeScanChain.then(function() {
+            return handleBarcodeScan(pending.text);
+          }).catch(function() {});
+        }
+        return;
       }
+      if (appState === 'payment_qr') {
+        appState = 'idle';
+        startPayment();
+        return;
+      }
+      if (appState === 'scanning_product') appState = 'idle';
     });
 
     /* ============================================================
@@ -2087,7 +2365,7 @@
     });
 
     function closeAllDialogs() {
-      [dom.cameraDialog, dom.paymentDialog, dom.resultDialog, dom.infoDialog, dom.settingsDialog, dom.cashEditDialog].forEach(function(d) {
+      [dom.cameraDialog, dom.paymentDialog, dom.resultDialog, dom.infoDialog, dom.settingsDialog, dom.cashEditDialog, dom.adminDialog, dom.manualDialog, dom.confirmDialog].forEach(function(d) {
         if (d.open) d.close();
       });
       stopCameraScanner();
@@ -2103,7 +2381,7 @@
       }
 
       const safeId = String(cardId);
-      const container = document.getElementById('qr-' + safeId);
+      const container = document.getElementById(cardQrElementId(safeId));
       if (!container) return;
 
       container.innerHTML = '';
@@ -2134,7 +2412,7 @@
     /* ============================================================
        ADMIN PANEL
        ============================================================ */
-    function seedTestData() {
+    function seedTestDataNow() {
       var existingCards = getGiftCards();
       var seededBalance = convertUsdToCurrency(50);
       var cards = Object.assign({}, existingCards, {
@@ -2151,16 +2429,51 @@
       if (!saveInventory(inv)) return;
 
       renderAdminCards();
-      announce('Test data loaded. 3 gift cards with $50 each and 3 sample products added.');
+      announce('Test data loaded. 3 gift cards with ' + fmt(seededBalance) + ' each and 3 sample products added.');
+    }
+
+    async function seedTestData() {
+      var existingCards = getGiftCards();
+      var willReset = TEST_CARD_IDS.some(function(id) { return existingCards[id]; });
+      if (willReset) {
+        var ok = await askConfirm(
+          'Reset demo cards?',
+          'This will reset cards ' + TEST_CARD_IDS.join(', ') + ' to ' + fmt(convertUsdToCurrency(50)) + ' each and add sample products. Other gift cards are kept.',
+          'Seed anyway',
+          { danger: true }
+        );
+        if (!ok) return;
+      }
+      seedTestDataNow();
+    }
+
+    function uniqueInventoryCount(inventory) {
+      var seen = Object.create(null);
+      var count = 0;
+      Object.keys(inventory).forEach(function(key) {
+        var item = inventory[key];
+        var id = item && item.barcode ? String(item.barcode) : key;
+        if (seen[id]) return;
+        seen[id] = true;
+        count++;
+      });
+      return count;
+    }
+
+    function updateAdminInventoryCount() {
+      if (!dom.adminInventoryCount) return;
+      var count = uniqueInventoryCount(getInventory());
+      dom.adminInventoryCount.textContent = count + ' product' + (count !== 1 ? 's' : '') + ' saved on this device.';
     }
 
     function renderAdminCards() {
       var cards = getGiftCards();
       var keys = Object.keys(cards);
+      updateAdminInventoryCount();
 
       if (keys.length === 0) {
         dom.adminCardsList.innerHTML =
-          '<p class="admin-empty-text">No gift cards found. Seed test data first.</p>';
+          '<p class="admin-empty-text">No gift cards found. Seed test data or add a card.</p>';
         return;
       }
 
@@ -2176,10 +2489,98 @@
               escapeHtml(id) + '" aria-label="Edit cash for card ' + escapeHtml(id) + '">Edit Cash</button>' +
             '<button type="button" class="btn btn-sm btn-outline generate-qr-btn" data-card-id="' +
               escapeHtml(id) + '" aria-label="Generate payment QR for card ' + escapeHtml(id) + '">Generate QR</button>' +
-            '<div class="qr-container" id="qr-' + escapeHtml(id) + '"></div>' +
+            '<div class="qr-container" id="' + cardQrElementId(id) + '"></div>' +
           '</div>' +
         '</div>';
       }).join('');
+    }
+
+    function clearAdminAddCardError() {
+      if (dom.adminAddCardError) dom.adminAddCardError.textContent = '';
+    }
+
+    function addGiftCard(cardId, startingBalance, options) {
+      const id = String(cardId || '').trim();
+      const fromScan = options && options.fromScan;
+      if (!id) {
+        if (dom.adminAddCardError) {
+          dom.adminAddCardError.textContent = 'Enter or scan a card ID.';
+          dom.adminNewCardId.focus();
+        }
+        return false;
+      }
+      const cards = getGiftCards();
+      if (cards[id]) {
+        if (fromScan) {
+          announce('Card ' + id + ' is already registered. Balance ' + fmt(cards[id].balance) + '.');
+          if (dom.adminNewCardId) dom.adminNewCardId.value = id;
+          return false;
+        }
+        if (dom.adminAddCardError) {
+          dom.adminAddCardError.textContent = 'That card ID is already registered.';
+          dom.adminNewCardId.focus();
+        }
+        return false;
+      }
+      let balance = startingBalance;
+      if (!Number.isFinite(balance)) balance = convertUsdToCurrency(50);
+      if (balance < 0) {
+        if (dom.adminAddCardError) {
+          dom.adminAddCardError.textContent = 'Starting balance cannot be negative.';
+          dom.adminNewCardBalance.focus();
+        }
+        return false;
+      }
+      cards[id] = { balance: roundCurrency(balance) };
+      if (!saveGiftCards(cards)) return false;
+      clearAdminAddCardError();
+      if (dom.adminNewCardId) dom.adminNewCardId.value = '';
+      if (dom.adminNewCardBalance) dom.adminNewCardBalance.value = '';
+      renderAdminCards();
+      announce('Registered card ' + id + ' with ' + fmt(cards[id].balance) + '.');
+      return true;
+    }
+
+    function registerGiftCardFromScan(cardId) {
+      const raw = String(cardId || '').trim();
+      if (!raw) return;
+      if (dom.adminNewCardId) dom.adminNewCardId.value = raw;
+      const balanceRaw = dom.adminNewCardBalance && dom.adminNewCardBalance.value.trim();
+      const parsed = balanceRaw === '' ? convertUsdToCurrency(50) : Number(balanceRaw);
+      addGiftCard(raw, parsed, { fromScan: true });
+    }
+
+    function submitNewGiftCard() {
+      const id = dom.adminNewCardId ? dom.adminNewCardId.value.trim() : '';
+      const balanceRaw = dom.adminNewCardBalance ? dom.adminNewCardBalance.value.trim() : '';
+      let balance = convertUsdToCurrency(50);
+      if (balanceRaw !== '') {
+        balance = Number(balanceRaw);
+        if (!Number.isFinite(balance)) {
+          dom.adminAddCardError.textContent = 'Enter a valid starting balance.';
+          dom.adminNewCardBalance.focus();
+          return;
+        }
+      }
+      addGiftCard(id, balance, { fromScan: false });
+    }
+
+    async function clearSavedProducts() {
+      const count = uniqueInventoryCount(getInventory());
+      if (count === 0) {
+        announce('No saved products to clear.');
+        return;
+      }
+      const ok = await askConfirm(
+        'Clear saved products?',
+        'This removes ' + count + ' remembered product' + (count !== 1 ? 's' : '') + ' from this device. The classroom inventory list is not deleted.',
+        'Clear products',
+        { danger: true }
+      );
+      if (!ok) return;
+      if (!saveInventory({})) return;
+      updateAdminInventoryCount();
+      announce('Saved products cleared.');
     }
 
     function openCashEditor(cardId) {
@@ -2269,6 +2670,10 @@
     }
 
     dom.adminBtn.addEventListener('click', function() {
+      clearAdminAddCardError();
+      if (dom.adminNewCardBalance) {
+        dom.adminNewCardBalance.placeholder = String(convertUsdToCurrency(50));
+      }
       renderAdminCards();
       dom.adminDialog.showModal();
       requestAnimationFrame(function() {
@@ -2320,6 +2725,16 @@
     });
 
     document.getElementById('seed-btn').addEventListener('click', seedTestData);
+    document.getElementById('admin-add-card-btn').addEventListener('click', submitNewGiftCard);
+    document.getElementById('clear-inventory-btn').addEventListener('click', clearSavedProducts);
+    function onAdminAddCardKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitNewGiftCard();
+      }
+    }
+    dom.adminNewCardId.addEventListener('keydown', onAdminAddCardKeydown);
+    dom.adminNewCardBalance.addEventListener('keydown', onAdminAddCardKeydown);
     document.getElementById('cash-edit-cancel-btn').addEventListener('click', function() {
       dom.cashEditDialog.close();
     });
@@ -2332,9 +2747,34 @@
     });
 
     /* ============================================================
-       CLEAR CART
+       CLEAR CART / MANUAL ADD / CONFIRM
        ============================================================ */
-    dom.clearBtn.addEventListener('click', clearCart);
+    dom.clearBtn.addEventListener('click', async function() {
+      if (cart.length === 0) return;
+      const ok = await askConfirm(
+        'Clear this sale?',
+        'Remove all items from the current cart?',
+        'Clear cart',
+        { danger: true }
+      );
+      if (ok) clearCart();
+    });
+
+    dom.manualAddBtn.addEventListener('click', function() {
+      openManualEntry('', { fromButton: true });
+    });
+
+    document.getElementById('confirm-cancel-btn').addEventListener('click', function() {
+      resolveConfirm(false);
+      if (dom.confirmDialog.open) dom.confirmDialog.close();
+    });
+    document.getElementById('confirm-ok-btn').addEventListener('click', function() {
+      resolveConfirm(true);
+      if (dom.confirmDialog.open) dom.confirmDialog.close();
+    });
+    dom.confirmDialog.addEventListener('close', function() {
+      resolveConfirm(false);
+    });
 
     /* ============================================================
        WELCOME / HELP
@@ -2372,6 +2812,7 @@
       syncSettingsForm();
       updateCurrencyUiText();
       updateTaxLabel();
+      cart = loadPersistedCart();
       renderCart();
       ensureClassroomLoaded();
       if (!localStorage.getItem(WELCOME_SEEN_KEY)) {
